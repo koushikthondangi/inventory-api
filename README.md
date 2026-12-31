@@ -46,6 +46,26 @@ For a first deployment you can use the console's sample application. Wait until 
 
 The included workflow uses the AWS credentials action and an existing AWS role for GitHub Actions. Follow GitHub's official AWS OpenID Connect guide and the AWS deployment guide linked below to establish the integration and the role's deployment permissions. Use the role ARN provided by your AWS administrator or setup. The workflow needs permission to publish and update the target Beanstalk application and access its deployment storage.
 
+The repository includes `aws/github-actions-deploy-role.yml` and `scripts/create-github-oidc-role.sh` to create a dedicated deployment role. Run the script from an AWS administrator session:
+
+```bash
+chmod +x scripts/create-github-oidc-role.sh
+AWS_REGION=ap-south-1 ./scripts/create-github-oidc-role.sh
+```
+
+For a fork or another GitHub account, also set `GITHUB_ORGANIZATION` and `GITHUB_REPOSITORY` when running the script. For example:
+
+```bash
+AWS_REGION=us-east-1 \
+GITHUB_ORGANIZATION=my-user \
+GITHUB_REPOSITORY=my-inventory-api \
+./scripts/create-github-oidc-role.sh
+```
+
+If the repository uses immutable GitHub Actions subject claims, set `GITHUB_OWNER_ID` and `GITHUB_REPOSITORY_ID` to the GitHub numeric owner and repository IDs. The setup script defaults to this repository's current IDs.
+
+The script creates the GitHub OIDC provider if needed and prints the role ARN. Do not set `AWS_ROLE_ARN` to `aws-elasticbeanstalk-ec2-role`: that role is for EC2 instances and is not a valid GitHub Actions Web Identity role.
+
 In GitHub, open Settings → Secrets and variables → Actions → Variables. Create repository variables:
 
 | Name | Example value |

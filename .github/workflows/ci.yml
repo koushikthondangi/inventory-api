@@ -37,6 +37,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate AWS deployment configuration
+        shell: bash
+        run: |
+          test -n "${{ vars.AWS_REGION }}" || (echo "AWS_REGION is not configured" && exit 1)
+          test -n "${{ vars.AWS_ROLE_ARN }}" || (echo "AWS_ROLE_ARN is not configured" && exit 1)
+          test -n "${{ vars.EB_APPLICATION }}" || (echo "EB_APPLICATION is not configured" && exit 1)
+          test -n "${{ vars.EB_ENVIRONMENT }}" || (echo "EB_ENVIRONMENT is not configured" && exit 1)
+          if [[ "${{ vars.AWS_ROLE_ARN }}" == */aws-elasticbeanstalk-ec2-role ]]; then
+            echo "AWS_ROLE_ARN must reference a GitHub Actions deployment role, not the Elastic Beanstalk EC2 instance-profile role"
+            exit 1
+          fi
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
